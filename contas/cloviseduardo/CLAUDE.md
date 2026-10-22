@@ -49,7 +49,7 @@ Drive e copie de novo (ou avise para sincronizar), para não existirem duas vers
 ## Funil, em uma linha
 
 Conteúdo no Instagram → comentar **RAIOX** → botão "Sim, quero o Raio-X" no Direct → 4 perguntas (@, site, anuncia, objetivo) →
-análise automática a cada 15 min → 5 imagens e o PDF no Direct, com o convite do 1º mês por R$97. O site é para quem já quer
+análise automática uma vez por dia, às 15h → 5 imagens e o PDF no Direct, com o convite do 1º mês por R$97. O site é para quem já quer
 contratar (R$97 + WhatsApp); o Raio-X fica centralizado no Instagram.
 
 ## Ferramentas
@@ -59,7 +59,7 @@ contratar (R$97 + WhatsApp); o Raio-X fica centralizado no Instagram.
   depois de publicado, pegue o `media_id` na agenda e rode
   `node contas/cloviseduardo/raiox/criar-regras.mjs @cloviseduardo <media_id>` (a regra vale só nesse post).
 - Fila: `node contas/cloviseduardo/raiox/fila.mjs proximo --conta @cloviseduardo`.
-- Tarefa agendada `raiox-automatico` (a cada 15 min, com o app do Claude aberto): processa a fila sozinha.
+- Tarefa agendada `raiox-automatico` (todos os dias às 15h, com o app do Claude aberto; o volume ainda é pequeno): processa a fila sozinha. Para rodar na hora, use a tarefa no menu Agendadas (Executar agora) ou `/raiox-automatico`.
 - Painel: https://cee-automacao.vercel.app/dashboard (seletor de conta no menu lateral).
 
 ## Contatos e links

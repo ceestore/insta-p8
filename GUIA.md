@@ -38,7 +38,7 @@ Funciona sozinho, 24 horas por dia:
 | `/pesquisar-produtos` | Acha e ranqueia produtos para divulgar como afiliado (Amazon, Mercado Livre, Shopee): comissão, demanda, nota, gancho | Quando não sabe o que postar |
 | `/semana-conteudo` | Produz **a semana inteira**: Reels narrados, Stories, carrosséis, combos, vitrine. Você aprova uma vez e tudo é publicado sozinho nos horários | **Rotina principal**, 1 vez por semana |
 | `/novo-post-produto` | Faz **um carrossel avulso** e publica na hora, com a regra de DM | Produto que surgiu no meio da semana / post urgente |
-| `/raiox-automatico` | **Só da conta @cloviseduardo.** Quem comenta/envia RAIOX toca no botão e responde 4 perguntas no Direct (@, site, anuncia, objetivo); a cada 15 min (tarefa agendada, com o PC ligado) o Claude lê o perfil e o site, gera o PDF e 5 páginas em imagem na marca nova e entrega no Direct, sem revisão. O que não foi possível ler aparece no PDF e na mensagem. Falhas viram alerta no celular | Automático. Regra criada por post: `node contas/cloviseduardo/raiox/criar-regras.mjs @cloviseduardo <id_do_post>` |
+| `/raiox-automatico` | **Só da conta @cloviseduardo.** Quem comenta/envia RAIOX toca no botão e responde 4 perguntas no Direct (@, site, anuncia, objetivo); uma vez por dia, às 15h (tarefa agendada, com o PC e o app do Claude ligados), o Claude lê o perfil e o site, gera o PDF e 5 páginas em imagem na marca nova e entrega no Direct, sem revisão. O que não foi possível ler aparece no PDF e na mensagem. Falhas viram alerta no celular | Automático. Regra criada por post: `node contas/cloviseduardo/raiox/criar-regras.mjs @cloviseduardo <id_do_post>` |
 
 ## 2. Ordem lógica (a rotina)
 
