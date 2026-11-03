@@ -11,7 +11,7 @@ o sistema leva `--conta @cloviseduardo`; sem a conta, ele recusa.
 
 1. `estrategia/ESTRATEGIA.md`: as decisões atuais. Vale mais que qualquer outro arquivo.
 2. `marca/README.md` e `marca/tokens.json`: identidade visual (verde, creme, terracota · Fraunces + Manrope). Toda peça nova segue.
-3. Conteúdo: `estrategia/ROTEIROS-REELS.md` e `estrategia/CALENDARIO.md`.
+3. Conteúdo: a fonte oficial agora é `E:\Projetos\gestor-trafego\estrategia\` (CALENDARIO.md, ROTEIROS-REELS.md, séries e ganchos) e `E:\Projetos\gestor-trafego\conteudo\` (publicados, agendados, para revisão). A cópia em `estrategia/` aqui está desatualizada.
 4. Direct automático e Raio-X: `estrategia/AUTOMACAO-RAIOX.md` e `raiox/`.
 5. Pendências: `estrategia/PENDENCIAS.md`.
 
@@ -43,21 +43,24 @@ Drive e copie de novo (ou avise para sincronizar), para não existirem duas vers
 - Nada pago sem o OK do Clóvis (ex.: Apify). A leitura de perfis do Raio-X é gratuita (Scrapling).
 - Publicar é público: mostrar a prévia e pedir "ok" antes de publicar ou subir algo. Exceção: quando o Clóvis disser, no pedido
   atual, para publicar direto.
-- **Entrega do Raio-X sem revisão humana** (decisão de 15/10/2026): vale só para esse fluxo, com as travas da skill
+- **Entrega do Raio-X e do Plano sem revisão humana** (decisão de 15/10/2026, estendida ao Plano em 02/11/2026): vale só para esse fluxo, com as travas da skill
   `/raiox-automatico` (só fatos, "Não verificado" explicado ao lead, nada de promessa).
 
 ## Funil, em uma linha
 
-Conteúdo no Instagram → comentar **RAIOX** → botão "Sim, quero o Raio-X" no Direct → 4 perguntas (@, site, anuncia, objetivo) →
-análise automática uma vez por dia, às 15h → 5 imagens e o PDF no Direct, com o convite do 1º mês por R$97. O site é para quem já quer
-contratar (R$97 + WhatsApp); o Raio-X fica centralizado no Instagram.
+Conteúdo no Instagram → comentar **PLANO** → botão "Sim, quero o meu plano" no Direct → 4 perguntas (negócio e cidade, produto e
+preço, anuncia, @ ou site) → plano montado uma vez por dia, às 15h → 6 imagens e o PDF no Direct, com o convite do 1º mês por R$97 e o
+WhatsApp. Desde 02/11/2026 o **Plano de campanha pronto** substitui o Raio-X (`estrategia/PLANO-CAMPANHA.md`); os posts antigos com
+RAIOX continuam entregando o Raio-X. O site é para quem já quer contratar (R$97 + WhatsApp).
 
 ## Ferramentas
 
 - Skills: `/raiox-automatico` (fila de pedidos), `/carrossel` e `/edicao-motion` (do Clóvis, globais).
-- Lançar um post com RAIOX: `node contas/cloviseduardo/raiox/publicar-reel.mjs @cloviseduardo <video> <capa> <legenda.txt> "<rótulo>"`;
+- Lançar um post com PLANO (ou RAIOX, com `--raiox` no fim dos comandos de regra): `node contas/cloviseduardo/raiox/publicar-reel.mjs @cloviseduardo <video> <capa> <legenda.txt> "<rótulo>"`;
   depois de publicado, pegue o `media_id` na agenda e rode
-  `node contas/cloviseduardo/raiox/criar-regras.mjs @cloviseduardo <media_id>` (a regra vale só nesse post).
+  `node contas/cloviseduardo/raiox/criar-regras.mjs @cloviseduardo <media_id>` (a regra vale só nesse post). Post agendado:
+  `node contas/cloviseduardo/raiox/ligar-regra-post.mjs @cloviseduardo "<começo da legenda>"` depois que ele sair.
+- Geradores: `raiox/gerar-plano.mjs` (Plano, exemplo em `exemplo-plano.json`) e `raiox/gerar.mjs` (Raio-X).
 - Fila: `node contas/cloviseduardo/raiox/fila.mjs proximo --conta @cloviseduardo`.
 - Tarefa agendada `raiox-automatico` (todos os dias às 15h, com o app do Claude aberto; o volume ainda é pequeno): processa a fila sozinha. Para rodar na hora, use a tarefa no menu Agendadas (Executar agora) ou `/raiox-automatico`.
 - Painel: https://cee-automacao.vercel.app/dashboard (seletor de conta no menu lateral).

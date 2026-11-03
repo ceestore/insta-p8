@@ -20,7 +20,7 @@ const puppeteer = require("puppeteer-core")
 const AQUI = path.dirname(fileURLToPath(import.meta.url))
 const ASSETS = path.join(AQUI, "assets")
 
-const CHROME_CANDIDATES = [
+export const CHROME_CANDIDATES = [
   process.env.CHROME_PATH,
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
   "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
@@ -37,11 +37,11 @@ const STATUS = {
 }
 const AREAS = ["Perfil e bio", "Constância", "Conteúdo", "Site e oferta", "Caminho até a conversa", "Anúncios ativos"]
 
-const OFERTA_URL = process.env.RAIOX_OFERTA_URL || "https://go.hotmart.com/W106592197V"
-const esc = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-const slug = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "negocio"
+export const OFERTA_URL = process.env.RAIOX_OFERTA_URL || "https://go.hotmart.com/W106592197V"
+export const esc = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+export const slug = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "negocio"
 const font = (file) => readFileSync(path.join(ASSETS, file)).toString("base64")
-const svg = (file) => readFileSync(path.join(ASSETS, file), "utf8").replace(/<metadata>[\s\S]*?<\/metadata>/g, "")
+export const svg = (file) => readFileSync(path.join(ASSETS, file), "utf8").replace(/<metadata>[\s\S]*?<\/metadata>/g, "")
 
 // ---------- validação (substitui a revisão humana) ----------
 export function validar(d) {
@@ -163,7 +163,7 @@ body.capa { background: var(--verde-escuro); color: var(--creme); }
 .strip span { font-weight: 500; font-size: 23px; }
 `
 
-const fontesCss = () => CSS.replace("__FR__", font("Fraunces.ttf")).replace("__FRI__", font("Fraunces-Italic.ttf")).replace("__MA__", font("Manrope.ttf"))
+export const fontesCss = () => CSS.replace("__FR__", font("Fraunces.ttf")).replace("__FRI__", font("Fraunces-Italic.ttf")).replace("__MA__", font("Manrope.ttf"))
 const metaLinha = (d) =>
   [d.handle ? `<b>${esc(d.handle)}</b>` : "", esc(d.segmento || ""), esc(d.cidade || "")].filter(Boolean).join(" · ")
 

@@ -1,0 +1,39 @@
+{
+  "tipo": "plano",
+  "negocio": "Ótica Visão Clara",
+  "handle": "@oticavisaoclara",
+  "segmento": "Ótica",
+  "cidade": "Jundiaí, Vila Arens",
+  "data": "02/11/2026",
+  "resumo": "Anunciar o exame de vista com armação inclusa para quem mora perto da loja e atender cada conversa no WhatsApp.",
+  "objetivo": {
+    "campanha": "Engajamento, com mensagens no WhatsApp",
+    "oferta": "Óculos completo a partir de R$299, com exame de vista incluso, pronto em 7 dias",
+    "porque": "Você quer conversa com quem precisa de óculos, não curtida. Esse objetivo mostra o anúncio para quem costuma chamar empresas no WhatsApp."
+  },
+  "publico": {
+    "raio": "4 km da loja",
+    "idade": "35 a 65 anos",
+    "detalhe": "Em Localização, marque o endereço da loja e ajuste o raio para 4 km. Deixe só pessoas que moram ou estiveram na região. Sem interesses: o raio já filtra.",
+    "cuidado": "Não use o botão Impulsionar do Instagram. Ele pede alcance e curtida, e o anúncio aparece para quem não vai até a loja."
+  },
+  "video": {
+    "falas": [
+      "Você está lendo isto de pertinho do celular? Talvez seja hora de trocar o óculos.",
+      "Aqui na Visão Clara, na Vila Arens, o óculos completo sai a partir de R$299, com exame incluso.",
+      "Toca no botão e me chama no WhatsApp para agendar o seu exame."
+    ],
+    "dica": "Grave em pé, no balcão da loja, com o celular na vertical e a luz de frente para você."
+  },
+  "whatsapp": {
+    "boas_vindas": "Oi! Aqui é da Ótica Visão Clara. Que bom que você chamou.",
+    "perguntas": ["Você já usa óculos ou seria o primeiro?", "Qual dia da semana fica melhor para o exame?"]
+  },
+  "verba": {
+    "diaria": "R$20",
+    "dias": "7 dias",
+    "olhar": "Quanto custou cada conversa (o Gerenciador mostra) e quantas dessas conversas viraram exame agendado. Use esse número para comparar com a próxima semana."
+  },
+  "antes": ["Coloque o link do WhatsApp na bio do Instagram: hoje a bio não tem um jeito de chamar a loja."],
+  "nao_verificado": []
+}

@@ -1,4 +1,5 @@
-// Fila de pedidos do Raio-X (API /api/agent/raiox). Usado pela skill /raiox-automatico.
+// Fila de pedidos do Raio-X e do Plano de campanha (API /api/agent/raiox). Usado pela skill /raiox-automatico.
+// O pedido traz "kind" (raiox | plano); o dados.json com "tipo": "plano" vai para gerar-plano.mjs, o resto para gerar.mjs.
 //   node contas/cloviseduardo/raiox/fila.mjs proximo --conta @cloviseduardo            → pega o pedido mais antigo (ou {"request":null})
 //   node contas/cloviseduardo/raiox/fila.mjs entregar <id> <dados.json> <pasta_saida> --conta @cloviseduardo
 //        gera o PDF (contas/cloviseduardo/raiox/gerar.mjs), envia ao armazenamento e manda o link no Direct do lead
@@ -35,8 +36,9 @@ if (cmd === "proximo") {
   console.log("ok")
 } else if (cmd === "entregar") {
   const dados = JSON.parse(readFileSync(a, "utf8"))
-  // gerar.mjs sai com erro se a validação reprovar o texto
-  const out = execFileSync("node", [path.join(AQUI, "gerar.mjs"), a, b], { encoding: "utf8" })
+  // o gerador sai com erro se a validação reprovar o texto
+  const gerador = dados.tipo === "plano" ? "gerar-plano.mjs" : "gerar.mjs"
+  const out = execFileSync("node", [path.join(AQUI, gerador), a, b], { encoding: "utf8" })
   const { pdf, capa, paginas = [] } = JSON.parse(out.trim().split("\n").pop())
   const up = await post({ action: "upload-url", id, kind: "pdf" })
   await enviar(up.signedUrl, pdf, "application/pdf")
@@ -46,7 +48,7 @@ if (cmd === "proximo") {
     await enviar(upi.signedUrl, img, "image/png")
     imagePaths.push(upi.path)
   }
-  const naoVerificado = [...(dados.nao_verificado || []), ...dados.checks.filter((c) => c.status === "nv").map((c) => c.area)]
+  const naoVerificado = [...(dados.nao_verificado || []), ...(dados.checks || []).filter((c) => c.status === "nv").map((c) => c.area)]
   const r = await post({
     action: "deliver",
     id,

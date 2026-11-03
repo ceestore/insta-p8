@@ -20,6 +20,17 @@ const MAX_ATTEMPTS = 3
 
 const one = (v: unknown, max: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max)
 
+// The same queue serves two deliverables: the Raio-X (diagnosis) and the "Plano de campanha" (ready-made campaign plan).
+// The rule that started the flow says which one in response_content.flow.kind; older rules have no kind and mean "raiox".
+type Kind = "raiox" | "plano"
+async function kindOf(db: any, automationId: string | null): Promise<{ kind: Kind; labels: string[] }> {
+  if (!automationId) return { kind: "raiox", labels: [] }
+  const { data } = await db.from("automations").select("response_content").eq("id", automationId).maybeSingle()
+  const flow = data?.response_content?.flow || {}
+  return { kind: flow.kind === "plano" ? "plano" : "raiox", labels: Array.isArray(flow.labels) ? flow.labels.map(String) : [] }
+}
+const NOME: Record<Kind, string> = { raiox: "Raio-X", plano: "Plano de campanha" }
+
 export async function GET(request: NextRequest) {
   if (!isAgentAuthorized(request)) return unauthorized()
   const { db, user } = await agentUser(request)
@@ -48,10 +59,13 @@ export async function GET(request: NextRequest) {
     .update({ status: "analisando", claimed_at: new Date().toISOString(), attempts: row.attempts + 1, updated_at: new Date().toISOString() })
     .eq("id", row.id).eq("status", "pedido").select("id")
   if (!claimed?.length) return NextResponse.json({ request: null })
+  const { kind, labels } = await kindOf(db, row.automation_id)
 
   return NextResponse.json({
     request: {
       id: row.id,
+      kind,
+      labels,
       username: row.username,
       answers: row.answers,
       requested_at: row.requested_at,
@@ -100,7 +114,9 @@ export async function POST(request: NextRequest) {
     const { data: info } = await db.storage.from(FILES_BUCKET).list(`${user.id}/raiox`, { search: pdfPath.split("/").pop() })
     if (!info?.length) return NextResponse.json({ error: "PDF não foi enviado ao armazenamento" }, { status: 400 })
 
-    const name = `Raio-X ${one(body.business, 60) || row.username || "do seu negócio"}.pdf`
+    const { kind } = await kindOf(db, row.automation_id)
+    const nome = NOME[kind]
+    const name = `${nome} ${one(body.business, 60) || row.username || "do seu negócio"}.pdf`
     const { data: file, error: fileError } = await db.from("files").insert({
       user_id: user.id, name, storage_path: pdfPath, size_bytes: Number(info[0]?.metadata?.size) || 0, mime_type: "application/pdf",
     }).select("id").single()
@@ -121,7 +137,7 @@ export async function POST(request: NextRequest) {
 
     let delivered = false
     if (imagePaths.length) {
-      const intro = await sendTextDM(token, to, "Seu Raio-X ficou pronto. Vou te mandar as páginas aqui na conversa.")
+      const intro = await sendTextDM(token, to, `Seu ${nome} ficou pronto. Vou te mandar as páginas aqui na conversa.`)
       delivered = intro.ok
       const { data: signed } = await db.storage.from(FILES_BUCKET).createSignedUrls(imagePaths, 3600)
       for (const s of signed || []) {
@@ -133,19 +149,21 @@ export async function POST(request: NextRequest) {
       await pause(1200)
     }
     const parts = [
-      imagePaths.length ? "Para guardar, a versão em PDF:" : "Seu Raio-X ficou pronto. Está aqui:",
+      imagePaths.length ? "Para guardar, a versão em PDF:" : `Seu ${nome} ficou pronto. Está aqui:`,
       link,
       one(body.summary, 240),
-      `Se fizer sentido colocar isso em prática comigo, o 1º mês de gestão custa R$97, com garantia de 7 dias: ${process.env.RAIOX_OFERTA_URL || "https://go.hotmart.com/W106592197V"}`,
+      kind === "plano"
+        ? "Quer que eu coloque esse plano no ar para você? No 1º mês eu monto tudo por R$97, com garantia de 7 dias. Me chama no WhatsApp: https://wa.me/5511992780521"
+        : `Se fizer sentido colocar isso em prática comigo, o 1º mês de gestão custa R$97, com garantia de 7 dias: ${process.env.RAIOX_OFERTA_URL || "https://go.hotmart.com/W106592197V"}`,
       gaps.length
         ? `O que eu não consegui verificar: ${gaps.join("; ")}. Está marcado como "Não verificado". Se quiser que eu complete, me manda o que faltou aqui no Direct.`
         : "",
-      "Se quiser conversar sobre o que ele mostra, é só responder aqui.",
+      kind === "plano" ? "Se tiver dúvida em algum passo do plano, é só responder aqui." : "Se quiser conversar sobre o que ele mostra, é só responder aqui.",
     ].filter(Boolean)
     const sent = await sendTextDM(token, to, parts.join("\n\n"))
     if (!sent.ok && !delivered) {
       await db.from("lead_flows").update({ status: "falhou", last_error: `Direct recusou: ${JSON.stringify(sent.error).slice(0, 250)}`, updated_at: new Date().toISOString() }).eq("id", row.id)
-      await sendAlert(db, `raiox-falhou:${row.id}`, "Raio-X não chegou ao lead", `@${row.username || "?"}: o Instagram recusou o envio. O PDF está em Arquivos.`)
+      await sendAlert(db, `raiox-falhou:${row.id}`, `${nome} não chegou ao lead`, `@${row.username || "?"}: o Instagram recusou o envio. O PDF está em Arquivos.`)
       return NextResponse.json({ error: "Instagram recusou o envio" }, { status: 502 })
     }
 
@@ -154,7 +172,7 @@ export async function POST(request: NextRequest) {
       delivered_at: new Date().toISOString(), updated_at: new Date().toISOString(), last_error: null,
     }).eq("id", row.id)
     await recordEvent(db, user.id, row.ig_id, "content_sent", { automationId: row.automation_id })
-    await addTags(db, user.id, row.ig_id, ["raiox-entregue"])
+    await addTags(db, user.id, row.ig_id, [kind === "plano" ? "plano-entregue" : "raiox-entregue"])
     return NextResponse.json({ ok: true, link })
   }
 
