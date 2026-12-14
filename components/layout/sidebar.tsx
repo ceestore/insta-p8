@@ -14,6 +14,7 @@ const NAV = [
   { href: "/dashboard/automations", label: "Respostas automáticas", icon: "/icons/journal.svg" },
   { href: "/dashboard/inbox", label: "Conversas", icon: "/icons/chat.svg" },
   { href: "/dashboard/contacts", label: "Contatos", icon: "/icons/contacts.svg" },
+  { href: "/dashboard/prospeccao", label: "Prospecção", icon: "/icons/kanban.svg" },
   { href: "/dashboard/agenda", label: "Agenda de posts", icon: "/icons/calendar.svg" },
   { href: "/dashboard/vitrine", label: "Vitrine (link da bio)", icon: "/icons/store.svg" },
   { href: "/dashboard/files", label: "Arquivos", icon: "/icons/files.svg" },

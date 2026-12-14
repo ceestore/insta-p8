@@ -26,6 +26,7 @@ privadas por hora (fila para o excedente), **SAIR / VOLTAR** e **EXCLUIR MEUS DA
 | Respostas automáticas | Criar regras (formulário rápido ou editor completo) |
 | Conversas | Caixa de entrada das DMs |
 | Contatos | Quem interagiu, tags, histórico, exportar CSV, excluir dados |
+| Prospecção | CRM em colunas (Encontrado → Fechado/Perdido) dos leads abordados pelo WhatsApp, com conversa, notas e retornos |
 | Arquivos | Materiais enviados pelas regras (privados, até 50 MB) |
 | Agenda de posts | Reels, carrosséis e Stories agendados: status, link do post publicado e cancelar |
 | Iniciadores de conversa | Perguntas exibidas quando alguém abre a conversa |
@@ -55,6 +56,8 @@ Veja `.env.example`. Valores secretos ficam só no `.env.local` (ignorado pelo g
 | `NEXT_PUBLIC_INSTAGRAM_REDIRECT_URI` | `https://<domínio>/api/instagram/callback` |
 | `INSTAGRAM_WEBHOOK_VERIFY_TOKEN` | O mesmo token cadastrado no webhook da Meta |
 | `CRON_SECRET` | Protege a rotina diária |
+| `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET` | Webhook do WhatsApp Cloud API (`/api/whatsapp/webhook`): token da verificação e app secret da Meta (assinatura) |
+| `WHATSAPP_ACCOUNT_USER_ID` (ou `WHATSAPP_ACCOUNT=@cloviseduardo`) | Conta (`users.id`) que recebe as respostas do WhatsApp. Sem essas variáveis o webhook responde 503 |
 
 Em **Preferências → Diagnóstico** e em `/api/admin/config-check` (com login) dá para conferir se tudo está certo
 sem expor valores.
@@ -71,6 +74,8 @@ ordem os arquivos de `migrations/` que ainda não foram aplicados (todos podem s
 5. `007_agenda_publicacoes.sql`
 6. `008_agendador_pg_cron.sql` (troque `<CRON_SECRET>` antes de rodar)
 7. `009_reels_de_teste.sql`
+8. `010_fluxos_conversa.sql`
+9. `011_crm_prospeccao.sql` (tabelas `prospects` e `prospect_messages`)
 
 ## Conteúdo automático (Reels, Stories, carrosséis)
 
@@ -114,6 +119,17 @@ FireCrawl). Instalação: `py -m pip install -U crawl4ai` e `crawl4ai-setup`. Us
 [--saida x.json] [--baixar-fotos pasta] [--max-chars N] [--cdp http://localhost:9222]`. Devolve JSON com título, descrição,
 JSON-LD de produto, fotos da galeria (Amazon `hiRes`, Mercado Livre, `og:image`) e o texto em markdown, recortado na área do
 produto em Amazon e Mercado Livre. Sai com código 2 e `ok: false` quando a página vem bloqueada ou vazia.
+
+## CRM de prospecção
+
+Painel → **Prospecção** (`/dashboard/prospeccao`): quadro com as etapas encontrado, enviado, respondeu, reunião, proposta,
+fechado e perdido, por conta. Tabelas em `migrations/011_crm_prospeccao.sql`.
+
+- Importar leads: `node scripts/prospects-import.mjs leads.json --conta @cloviseduardo` (`--testar` só confere o arquivo).
+- API de agente (mesma chave e `X-Account`): `POST /api/agent/prospects` (cria/atualiza pelo telefone), `PATCH` (muda etapa e
+  campos pelo telefone), `GET ?etapa=` (lista) e `POST /api/agent/prospects/messages` (registra mensagem `saida`/`entrada`).
+- Respostas no WhatsApp: `/api/whatsapp/webhook` (WhatsApp Cloud API) registra cada mensagem recebida e move o lead para
+  "respondeu" (acha o número com ou sem o 9). Número desconhecido vira lead novo. O webhook nunca envia mensagens.
 
 ## Carrosséis de produto
 
