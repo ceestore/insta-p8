@@ -29,6 +29,7 @@ Funciona sozinho, 24 horas por dia:
 | Publica parte dos Reels como **Reel de teste**: só quem não segue vê; se for bem, o Instagram mostra aos seguidores sozinho | Aparece como "Reel (teste)" na agenda |
 | Página de links para a bio, com todos os produtos numerados | https://cee-automacao.vercel.app/links · Painel → **Vitrine** |
 | Conversas, contatos, cliques, métricas | Painel → Conversas / Contatos / Métricas |
+| **Só @cloviseduardo:** CRM da prospecção pelo WhatsApp (clínicas, escritórios): em que etapa está cada empresa, conversa, anotações e retornos atrasados em vermelho | Painel → **Prospecção** |
 | Avisa se a conexão com o Instagram cair ou se a agenda parar | Alerta no celular/e-mail |
 
 **B. As ferramentas do Claude (skills):** você pede, o Claude produz o conteúdo e manda para o sistema.
@@ -129,6 +130,11 @@ py -m pip install -U crawl4ai
 crawl4ai-setup
 ```
 
+**Prospecção (@cloviseduardo):** a lista de leads entra no painel com
+`node scripts/prospects-import.mjs leads.json --conta @cloviseduardo`. Para as respostas do WhatsApp aparecerem sozinhas, rode uma vez
+`migrations/011_crm_prospeccao.sql` no Supabase e cadastre na Vercel `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET` e
+`WHATSAPP_ACCOUNT_USER_ID` (detalhes no `README.md`).
+
 Na nuvem, o leitor pode não abrir os sites (o navegador de lá não aceita a conexão); no computador funciona.
 
 **Um chat por tarefa.** Abra um chat novo para cada semana ou produto: o Claude lê este guia e o `CLAUDE.md`
@@ -153,5 +159,6 @@ As mudanças de código ficam num "pedido" no GitHub. Para elas entrarem no ar: 
 | 05/10 | Reels de teste (só para quem não segue, promoção automática) na `/semana-conteudo` |
 | 05/10 | Mais 2 Reels por produto: passo a passo e perguntas e respostas |
 | 21/10 | Leitor de páginas próprio com o Crawl4AI (grátis) no lugar do FireCrawl |
+| 14/12 | CRM de prospecção (Painel → Prospecção), importação de leads e respostas do WhatsApp |
 
 Detalhes técnicos: `README.md`.

@@ -8,6 +8,8 @@ function isPublic(request: NextRequest): boolean {
   if (pathname === "/api/auth/login") return true
   // Meta calls the webhook directly; it is protected by the X-Hub-Signature-256 check.
   if (pathname === "/api/instagram/webhook") return true
+  // WhatsApp Cloud API webhook (CRM de prospecção); checks X-Hub-Signature-256 with WHATSAPP_APP_SECRET itself.
+  if (pathname === "/api/whatsapp/webhook") return true
   // Short links sent to customers in DMs.
   if (pathname.startsWith("/r/")) return true
   // Public "link da bio" page and its product images.
