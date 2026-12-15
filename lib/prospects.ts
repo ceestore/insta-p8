@@ -41,6 +41,25 @@ export async function findProspectByPhone(db: Db, userId: string | number, raw: 
   return (similar || []).find((p: any) => phoneKey(p.telefone) === key) || null
 }
 
+/** Marks numbers as "not a lead" (table prospect_ignored, migrations/012). Returns how many were new. */
+export async function ignorePhones(db: Db, userId: string | number, phones: unknown[], origem: "contatos" | "painel") {
+  const chaves = [...new Set(phones.map(normalizePhone).filter(Boolean).map(phoneKey))]
+  if (!chaves.length) return { added: 0, valid: 0 }
+  const { data, error } = await db.from("prospect_ignored")
+    .upsert(chaves.map((chave) => ({ user_id: userId, chave, origem })), { onConflict: "user_id,chave", ignoreDuplicates: true })
+    .select("chave")
+  if (error) throw new Error(`Não foi possível salvar a lista de não leads (rode migrations/012_prospeccao_ignorados.sql no Supabase): ${error.message}`)
+  return { added: data?.length || 0, valid: chaves.length }
+}
+
+/** True when the number was marked as "not a lead". Before migration 012 runs, nobody is ignored. */
+export async function isIgnoredPhone(db: Db, userId: string | number, phone: string): Promise<boolean> {
+  const { data, error } = await db.from("prospect_ignored").select("chave").eq("user_id", userId).eq("chave", phoneKey(phone)).maybeSingle()
+  if (!error) return Boolean(data)
+  if (/prospect_ignored/.test(error.message) && /(does not exist|schema cache)/i.test(error.message)) return false
+  throw new Error(error.message)
+}
+
 const text = (v: unknown, max: number) => {
   if (v === undefined) return undefined
   if (v === null) return null

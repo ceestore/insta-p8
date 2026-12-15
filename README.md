@@ -76,6 +76,7 @@ ordem os arquivos de `migrations/` que ainda não foram aplicados (todos podem s
 7. `009_reels_de_teste.sql`
 8. `010_fluxos_conversa.sql`
 9. `011_crm_prospeccao.sql` (tabelas `prospects` e `prospect_messages`)
+10. `012_prospeccao_ignorados.sql` (números que não são leads)
 
 ## Conteúdo automático (Reels, Stories, carrosséis)
 
@@ -130,6 +131,9 @@ fechado e perdido, por conta. Tabelas em `migrations/011_crm_prospeccao.sql`.
   campos pelo telefone), `GET ?etapa=` (lista) e `POST /api/agent/prospects/messages` (registra mensagem `saida`/`entrada`).
 - Respostas no WhatsApp: `/api/whatsapp/webhook` (WhatsApp Cloud API) registra cada mensagem recebida e move o lead para
   "respondeu" (acha o número com ou sem o 9). Número desconhecido vira lead novo. O webhook nunca envia mensagens.
+- Não leads (`migrations/012_prospeccao_ignorados.sql`): nada é guardado de quem está em `prospect_ignored`, a não ser que já
+  tenha cartão. `node scripts/prospects-ignorar.mjs contacts.csv --conta @cloviseduardo` marca os contatos do telefone (Google CSV
+  ou vCard; só os números são enviados). No painel, o botão **Não é lead** apaga o cartão e ignora o número.
 
 ## Carrosséis de produto
 
