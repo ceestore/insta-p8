@@ -134,6 +134,8 @@ crawl4ai-setup
 `node scripts/prospects-import.mjs leads.json --conta @cloviseduardo`. Para as respostas do WhatsApp aparecerem sozinhas, rode uma vez
 `migrations/011_crm_prospeccao.sql` no Supabase e cadastre na Vercel `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET` e
 `WHATSAPP_ACCOUNT_USER_ID` (detalhes no `README.md`).
+Para clientes e amigos não virarem cartão: exporte o Google Contatos (Google CSV) e rode
+`node scripts/prospects-ignorar.mjs contacts.csv --conta @cloviseduardo`. Quem escapar sai pelo botão **Não é lead** do cartão.
 
 Na nuvem, o leitor pode não abrir os sites (o navegador de lá não aceita a conexão); no computador funciona.
 
@@ -160,5 +162,6 @@ As mudanças de código ficam num "pedido" no GitHub. Para elas entrarem no ar: 
 | 05/10 | Mais 2 Reels por produto: passo a passo e perguntas e respostas |
 | 21/10 | Leitor de páginas próprio com o Crawl4AI (grátis) no lugar do FireCrawl |
 | 14/12 | CRM de prospecção (Painel → Prospecção), importação de leads e respostas do WhatsApp |
+| 15/12 | Contatos do telefone não entram no CRM; botão **Não é lead** no cartão |
 
 Detalhes técnicos: `README.md`.

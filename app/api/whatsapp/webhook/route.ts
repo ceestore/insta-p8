@@ -1,14 +1,14 @@
 import crypto from "crypto"
 import { type NextRequest, NextResponse } from "next/server"
 import { getSupabaseServerClient } from "@/lib/supabase-server"
-import { findProspectByPhone, logProspectMessage, normalizePhone } from "@/lib/prospects"
+import { findProspectByPhone, isIgnoredPhone, logProspectMessage, normalizePhone } from "@/lib/prospects"
 
 // WhatsApp Cloud API webhook (CRM de prospecção). It only RECEIVES messages: nothing is ever sent from here.
 //   GET  → Meta's verification handshake (hub.verify_token = WHATSAPP_VERIFY_TOKEN)
 //   POST → checks X-Hub-Signature-256 with WHATSAPP_APP_SECRET; each incoming message is logged as "entrada" in the
 //          account WHATSAPP_ACCOUNT_USER_ID (users.id) or WHATSAPP_ACCOUNT (@username). The lead is found by phone
 //          (with or without the Brazilian 9th digit) and moves to "respondeu". Unknown numbers become a new lead in
-//          "respondeu". Without the env vars the route answers 503.
+//          "respondeu", except the ones in prospect_ignored (phone contacts): nothing is stored for them. Without the env vars the route answers 503.
 
 const env = (name: string) => process.env[name]?.trim() || ""
 
@@ -98,6 +98,7 @@ export async function POST(request: NextRequest) {
           const at = m.timestamp ? new Date(Number(m.timestamp) * 1000).toISOString() : new Date().toISOString()
 
           let prospect: any = await findProspectByPhone(db, userId, from)
+          if (!prospect && (await isIgnoredPhone(db, userId, from))) continue
           if (!prospect) {
             // Unknown number: becomes a new lead in "respondeu" so it shows up on the board.
             const now = new Date().toISOString()

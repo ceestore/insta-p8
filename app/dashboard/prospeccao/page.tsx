@@ -100,13 +100,14 @@ function Cartao({ p, onOpen, onMove, onDragStart }: { p: Prospect; onOpen: () =>
   </li>
 }
 
-function Painel({ p, userId, onSaved }: { p: Prospect; userId: string; onSaved: (p: Prospect) => void }) {
+function Painel({ p, userId, onSaved, onIgnored }: { p: Prospect; userId: string; onSaved: (p: Prospect) => void; onIgnored: () => void }) {
   const [messages, setMessages] = useState<Message[] | null>(null)
   const [notas, setNotas] = useState(p.notas || "")
   const [followup, setFollowup] = useState(p.proximo_followup || "")
   const [reuniao, setReuniao] = useState(paraInputLocal(p.reuniao_em))
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState("")
+  const [confirmar, setConfirmar] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -127,6 +128,16 @@ function Painel({ p, userId, onSaved }: { p: Prospect; userId: string; onSaved: 
     })
     const json = await res.json().catch(() => ({}))
     if (res.ok) { onSaved(json.prospect); setStatus("Salvo.") } else setStatus(json.error || "Não foi possível salvar.")
+    setSaving(false)
+  }
+
+  async function ignorar() {
+    setSaving(true)
+    setStatus("")
+    const res = await fetch(`/api/prospects?userId=${userId}&id=${p.id}`, { method: "DELETE" })
+    const json = await res.json().catch(() => ({}))
+    if (res.ok) return onIgnored()
+    setStatus(json.error || "Não foi possível remover.")
     setSaving(false)
   }
 
@@ -160,6 +171,18 @@ function Painel({ p, userId, onSaved }: { p: Prospect; userId: string; onSaved: 
         <Button size="sm" onClick={save} disabled={!changed || saving}>{saving && <Loader2 className="size-4 animate-spin" />}Salvar</Button>
         {status && <span role="status" className="text-xs text-muted-foreground">{status}</span>}
       </div>
+      {!p.enviado_em && !p.mensagem_inicial && <div className="rounded-lg border border-border p-3 text-sm">
+        {confirmar ? <>
+          <p>Apagar este cartão e a conversa registrada aqui? As próximas mensagens deste número não entram mais no painel. Seu WhatsApp não muda.</p>
+          <div className="mt-2 flex gap-2">
+            <Button size="sm" variant="destructive" onClick={ignorar} disabled={saving}>Apagar e ignorar</Button>
+            <Button size="sm" variant="outline" onClick={() => setConfirmar(false)} disabled={saving}>Cancelar</Button>
+          </div>
+        </> : <div className="flex items-center justify-between gap-3">
+          <span className="text-muted-foreground">É cliente, amigo ou fornecedor?</span>
+          <Button size="sm" variant="outline" onClick={() => setConfirmar(true)}>Não é lead</Button>
+        </div>}
+      </div>}
     </section>
 
     <section>
@@ -298,7 +321,8 @@ export default function ProspeccaoPage() {
             <SheetTitle>{aberto.empresa || "Sem nome"}</SheetTitle>
             <SheetDescription>{[aberto.nicho, aberto.cidade].filter(Boolean).join(" · ") || "Lead"}</SheetDescription>
           </SheetHeader>
-          <Painel key={aberto.id} p={aberto} userId={userId} onSaved={p => setItems(list => (list || []).map(i => (i.id === p.id ? p : i)))} />
+          <Painel key={aberto.id} p={aberto} userId={userId} onSaved={p => setItems(list => (list || []).map(i => (i.id === p.id ? p : i)))}
+            onIgnored={() => { setOpenId(null); setItems(list => (list || []).filter(i => i.id !== aberto.id)) }} />
         </>}
       </SheetContent>
     </Sheet>
